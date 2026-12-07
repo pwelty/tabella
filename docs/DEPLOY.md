@@ -94,6 +94,8 @@ To make it reachable from the whole internet (needed for ChatGPT's MCP connectio
 
 `docker compose --env-file deploy/tabella.env run --rm backup` writes `<db>-<time>-roles.sql` and `<db>-<time>.dump` (mode 600) into `BACKUP_HOST_DIR` and checks the dump's table of contents. `deploy/backup-nightly.sh` runs that and deletes backups older than `BACKUP_KEEP_DAYS` (14); schedule it nightly, e.g. `30 2 * * * /path/to/tabella/deploy/backup-nightly.sh`. Copy the backups folder off the machine together with the attachments folder. A backup counts only after a restore into a scratch database has been checked.
 
+For an off-site copy in one piece, `deploy/export.sh` writes a tar to standard output with the dump, the roles, the settings and secrets, the attachments and a checksum list, so another machine can pull it over SSH: `ssh root@host 'sh /srv/apps/tabella/deploy/export.sh' > tabella-export.tar`. It only reads; the app keeps running.
+
 ## Security notes
 
 - Every request is one PostgreSQL transaction as the signed-in person's role, so the database decides what anyone can read or change, including agents (MCP) and automations, which have roles of their own.
