@@ -1,0 +1,18 @@
+# Proposed additions to the monitoring stack's prometheus.yml (not a complete config).
+scrape_configs:
+  - job_name: tabella
+    scheme: https
+    metrics_path: /metrics
+    scrape_interval: 30s
+    scrape_timeout: 5s
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/tabella-metrics-token
+    static_configs:
+      # No port on the target: with ':443' the Host header carries the port, which isn't in ALLOWED_HOSTS (403).
+      - targets: ['tabella.example.ts.net']
+        labels:
+          service: tabella
+          environment: production
+# And in the existing blackbox-http job's targets (same relabel chain, http_2xx module):
+#   - https://tabella.example.ts.net/health

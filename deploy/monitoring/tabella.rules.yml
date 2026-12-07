@@ -1,0 +1,94 @@
+# Prometheus alert rules for Tabella. Load from the monitoring stack's rule_files; route through the existing
+# Alertmanager receiver (email-alerts-list). Meanings and what to do for each alert: docs/MONITORING.md.
+# Not here on purpose: endpoint-down (the existing ProbedEndpointDown covers /health once it is a blackbox target)
+# and stale backups (the existing JobHeartbeatStale). These rules add only what those two cannot see.
+groups:
+  - name: tabella
+    rules:
+      - alert: TabellaMetricsScrapeFailing
+        expr: up{job="tabella"} == 0
+        for: 2m
+        labels: { severity: critical, service: tabella }
+        annotations:
+          summary: Prometheus cannot scrape Tabella's metrics
+          description: "The scrape of {{ $labels.instance }} has failed for 2 minutes. Tabella may be down, unreachable over the tailnet, or refusing the scrape token."
+          runbook: docs/MONITORING.md#tabellametricsscrapefailing
+      - alert: TabellaMetricsMissing
+        expr: absent(up{job="tabella"})
+        for: 2m
+        labels: { severity: critical, service: tabella }
+        annotations:
+          summary: Tabella is no longer a Prometheus scrape target
+          description: "There has been no up series for job tabella for 2 minutes: the scrape job was removed or renamed, so every other Tabella alert is blind."
+          runbook: docs/MONITORING.md#tabellametricsmissing
+      - alert: TabellaDatabaseNotReady
+        expr: tabella_db_probe_success == 0
+        for: 2m
+        labels: { severity: critical, service: tabella }
+        annotations:
+          summary: Tabella cannot reach its database
+          description: "Tabella's own readiness check (a connection and a query every 30 s) has failed for 2 minutes. People see errors on every page."
+          runbook: docs/MONITORING.md#tabelladatabasenotready
+      - alert: TabellaDatabaseProbeStale
+        expr: time() - tabella_db_probe_timestamp_seconds > 120
+        labels: { severity: warning, service: tabella }
+        annotations:
+          summary: Tabella's database readiness check has stopped reporting
+          description: "No readiness sample for over 2 minutes, so the last pass or fail is old. The server process is probably stuck."
+          runbook: docs/MONITORING.md#tabelladatabaseprobestale
+      - alert: TabellaAutomationEngineNotStarted
+        expr: tabella_automation_enabled == 1 and on (job, instance) tabella_automation_started == 0
+        for: 2m
+        labels: { severity: critical, service: tabella }
+        annotations:
+          summary: Tabella's automation engine is not running
+          description: "Automations are enabled but the engine has not been started for 2 minutes. Pages work; automations do nothing."
+          runbook: docs/MONITORING.md#tabellaautomationenginenotstarted
+      - alert: TabellaAutomationScanStale
+        expr: tabella_automation_started == 1 and on (job, instance) (time() - tabella_automation_scan_last_success_timestamp_seconds > 120)
+        labels: { severity: critical, service: tabella }
+        annotations:
+          summary: Tabella's automation scanner has not completed a scan for 2 minutes
+          description: "The scanner runs every 15 s and reports success even when idle. It has been failing or stuck for over 2 minutes, so record changes are not turning into automation runs."
+          runbook: docs/MONITORING.md#tabellaautomationscanstale
+      - alert: TabellaAutomationBacklog
+        expr: tabella_automation_queue_jobs{state="ready"} > 0
+        for: 5m
+        labels: { severity: warning, service: tabella }
+        annotations:
+          summary: Automation jobs have been waiting for 5 minutes
+          description: "{{ $value }} job(s) are ready but not being picked up. The worker polls every 2 s, so a queue that stays non-empty this long means runs are stuck or very slow."
+          runbook: docs/MONITORING.md#tabellaautomationbacklog
+      - alert: TabellaAutomationQueueSampleStale
+        expr: tabella_automation_started == 1 and on (job, instance) (time() - tabella_automation_queue_sample_timestamp_seconds > 150)
+        labels: { severity: warning, service: tabella }
+        annotations:
+          summary: Tabella's automation queue numbers are stale
+          description: "The queue has not been sampled successfully for over 2.5 minutes. The counts shown are old; an empty-looking queue proves nothing."
+          runbook: docs/MONITORING.md#tabellaautomationqueuesamplestale
+      - alert: TabellaLiveUpdatesDisconnected
+        expr: tabella_live_listener_connected == 0
+        for: 2m
+        labels: { severity: warning, service: tabella }
+        annotations:
+          summary: Tabella is not pushing live updates
+          description: "The server has not been listening for database changes for 2 minutes. Pages still work but do not refresh by themselves."
+          runbook: docs/MONITORING.md#tabellaliveupdatesdisconnected
+      - alert: TabellaServerErrors
+        expr: >
+          sum by (job, instance) (increase(tabella_http_requests_total{status=~"5..", route!~"/metrics|/health"}[10m])) >= 5
+          and on (job, instance)
+          sum by (job, instance) (increase(tabella_http_requests_total{route!~"/metrics|/health"}[10m])) >= 20
+        labels: { severity: warning, service: tabella }
+        annotations:
+          summary: Tabella is answering with server errors
+          description: "{{ $value | printf \"%.0f\" }} requests failed with a 5xx status in the last 10 minutes, out of at least 20. One stray failure does not fire this."
+          runbook: docs/MONITORING.md#tabellaservererrors
+      - alert: TabellaBackupHeartbeatMissing
+        expr: absent(job_last_success_unixtime_seconds{batch="tabella-backup", host="docker-host"})
+        for: 15m
+        labels: { severity: warning, service: tabella }
+        annotations:
+          summary: Tabella's backup heartbeat has disappeared
+          description: "The series that says when the nightly backup last succeeded is gone, so the stale-backup alert can no longer fire. Check the backup job's heartbeat file on the Docker host."
+          runbook: docs/MONITORING.md#tabellabackupheartbeatmissing

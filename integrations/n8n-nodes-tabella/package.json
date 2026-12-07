@@ -1,0 +1,16 @@
+{
+  "name": "n8n-nodes-tabella",
+  "version": "0.1.0",
+  "description": "n8n nodes for Tabella: a trigger on record created, updated or deleted, and actions on records.",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "keywords": ["n8n-community-node-package", "tabella"],
+  "main": "index.js",
+  "files": ["credentials", "nodes", "index.js", "README.md"],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": ["credentials/TabellaApi.credentials.js"],
+    "nodes": ["nodes/Tabella/Tabella.node.js", "nodes/Tabella/TabellaTrigger.node.js"]
+  },
+  "peerDependencies": { "n8n-workflow": "*" }
+}

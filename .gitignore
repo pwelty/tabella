@@ -1,0 +1,15 @@
+node_modules/
+.env
+.runtime/
+artifacts/
+.DS_Store
+__pycache__/
+storage/
+backups/
+deploy/tabella.env
+
+# Copies the tests upload; only fixture-heron.png itself is a fixture
+tests/fixtures/files/original/*_fixture-heron.png
+LOCAL.md
+DEPLOYED
+deploy/secrets/

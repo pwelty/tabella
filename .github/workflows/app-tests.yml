@@ -1,0 +1,47 @@
+name: App tests
+# Every application suite (npm test) on a throwaway PostgreSQL 17, with Chromium for the browser checks.
+# Images are published only from commits where this passed (.github/workflows/image.yml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tabella_ci
+          POSTGRES_PASSWORD: tabella_ci
+          POSTGRES_DB: tabella_live
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tabella_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Environment (a disposable database; the suites refuse to write anywhere but tabella_test)
+        run: |
+          printf '%s\n' 'PORT=4318' \
+            'DATABASE_URL=postgres://tabella_ci:tabella_ci@127.0.0.1:5432/tabella_live' \
+            'ADMIN_DATABASE_URL=postgres://tabella_ci:tabella_ci@127.0.0.1:5432/tabella_live' > .env
+      - run: npm test
+      - name: Screenshots and traces from a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-artifacts
+          path: artifacts/
+          if-no-files-found: ignore

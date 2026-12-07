@@ -1,0 +1,42 @@
+{
+  "name": "tabella",
+  "version": "0.33.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env server.mjs",
+    "migrate": "node --env-file=.env scripts/migrate.mjs",
+    "test": "node --env-file=.env tests/acceptance.mjs && node --env-file=.env tests/accounts.mjs && node --env-file=.env tests/build.mjs && node --env-file=.env tests/agents.mjs && node --env-file=.env tests/automations.mjs && node --env-file=.env tests/import.mjs && node --env-file=.env tests/importers.mjs && node --env-file=.env tests/limits.mjs && node --env-file=.env tests/twofactor.mjs && node --env-file=.env tests/forms.mjs && node --env-file=.env tests/bigtable.mjs && node --env-file=.env tests/api.mjs && node --env-file=.env tests/demo.mjs && node --env-file=.env tests/settings.mjs && node --env-file=.env tests/phone.mjs && node --env-file=.env tests/security.mjs && node --env-file=.env tests/metrics.mjs && node --env-file=.env tests/attachments.mjs && node --env-file=.env tests/comments.mjs && node --env-file=.env tests/people.mjs && node --env-file=.env tests/builders.mjs && node --env-file=.env tests/thumbs.mjs && node --env-file=.env tests/filters.mjs && node --env-file=.env tests/undo.mjs && node --env-file=.env tests/formulas.mjs && node --env-file=.env tests/integrations.mjs && node --env-file=.env tests/timeline.mjs && node --env-file=.env tests/colors.mjs && node --env-file=.env tests/n8n.mjs && node --env-file=.env tests/touches.mjs && node --env-file=.env tests/mailforms.mjs && node --env-file=.env tests/mailkeys.mjs && node --env-file=.env tests/templates.mjs && node --env-file=.env tests/print.mjs && node --env-file=.env tests/sync.mjs && node --env-file=.env tests/ai.mjs && node --env-file=.env tests/ideas.mjs",
+    "test:importers-live": "node --env-file=.env tests/importers-live.mjs",
+    "release": "node scripts/release.mjs",
+    "test:db": "node --env-file=.env tests/testdb.mjs",
+    "files:index": "node --env-file=.env scripts/index-files.mjs",
+    "db:seed": "node --env-file=.env scripts/seed.mjs",
+    "users": "node --env-file=.env scripts/users.mjs"
+  },
+  "dependencies": {
+    "@better-auth/core": "1.7.27",
+    "@better-auth/mcp": "1.7.27",
+    "@better-auth/oauth-provider": "1.7.27",
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@prometheus-io/client": "0.16.1",
+    "better-auth": "1.7.27",
+    "csv-parse": "7.0.3",
+    "hono": "^4.10.0",
+    "htmx.org": "^2.0.8",
+    "imapflow": "2.11.0",
+    "nodemailer": "10.3.1",
+    "pg": "^8.16.3",
+    "pg-boss": "12.38.0",
+    "sharp": "0.35.5",
+    "tabulator-tables": "^6.3.1",
+    "undici": "8.13.1",
+    "uqr": "0.1.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
+}

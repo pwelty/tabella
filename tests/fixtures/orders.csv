@@ -1,0 +1,7 @@
+Customer,Total,Items,Paid,Ordered on,Contact,Website,Stage,Notes
+Acme Bakery,"$1,200.50",3,yes,11/21/2026,orders@acme.test,https://acme.test,Open,"First order, deliver to back door"
+Blue Door Cafe,$85.00,1,no,11/22/2026,hi@bluedoor.test,https://bluedoor.test,Paid,
+Corner Shop,$0.99,12,Yes,1/5/27,shop@corner.test,,Open,"Line one
+line two"
+Delta Deli,$15,2,NO,2026-12-01,,https://delta.test,Shipped,Rush
+Echo Eats,"$2,000",5,y,12/24/2026,echo@eats.test,https://eats.test,Open,

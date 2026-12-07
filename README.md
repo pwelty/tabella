@@ -1,0 +1,149 @@
+# Tabella
+
+A self-hosted, open-source database with a friendly spreadsheet feel, on plain PostgreSQL: workspaces, tables, typed
+fields, linked records, views, forms and automations. Underneath, every table is a real PostgreSQL table, every person
+is a real PostgreSQL role, and the database itself decides who can see and change what.
+
+![The Pieces table of the demo pottery studio in Tabella's grid view](docs/screenshots/grid.png)
+
+- **Your data stays yours.** Tables built in Tabella are ordinary SQL tables with your own column names, so `psql`,
+  BI tools and backups understand them. Tabella keeps its own settings (labels, colours, views) in a separate
+  `tabella` schema.
+- **Permissions the database enforces.** Groups are PostgreSQL roles. Table access, hidden and read-only fields and row
+  rules are GRANTs, column privileges and row-level security, so they hold in the app, the API, AI agents and direct
+  SQL alike.
+- **Agents are people too.** An MCP server with OAuth lets ChatGPT, Claude and other agents work in Tabella as the
+  person who connected them, or as an agent with its own access, under the same rules as everyone else.
+
+## A look around
+
+Every screenshot is the demo workspace, a made-up pottery studio you can add when you create the first administrator.
+
+| | |
+|---|---|
+| ![A kanban board of pieces grouped by status](docs/screenshots/board.png) | ![A record open beside the grid, with linked glazes](docs/screenshots/record.png) |
+| Kanban, gallery, calendar, timeline, Gantt and form views of the same table. | Open a record for every field, its links, comments and history. |
+
+![Per-table access for a group](docs/screenshots/access.png)
+
+Access is set group by group and table by table. Each choice is a PostgreSQL GRANT, and "All fields, all rows" opens
+hidden fields, read-only fields and row rules.
+
+## What it does
+
+- **Tables and fields:** text, long text, number, currency, date, checkbox, single and multiple choice, email, URL,
+  person, attachments, links between tables, formulas, lookups, rollups and counts, buttons, votes, AI fields,
+  created/modified time and by, autonumber.
+- **Views:** grid (sort, filter, group, hide and reorder fields), gallery, kanban, calendar, timeline, Gantt and form,
+  saved and shared. Tables of any size load in pages.
+- **People:** invitations, open or invite-only sign-up, groups, per-table access with hidden or read-only fields and row
+  rules, two-step sign-in, themes.
+- **Safe editing:** every change is checked by PostgreSQL; a change made elsewhere since you opened a record is caught,
+  not overwritten. Live updates show other people's changes as they happen. History records every change and who
+  made it, with undo.
+- **Working together:** comments with mentions, notifications, votes.
+- **Automations:** when a record is added, changed or deleted, or on a schedule: update records, add records, call a
+  webhook, send an email.
+- **Import:** CSV files, and whole bases from Airtable, Baserow and NocoDB (tables, choices, links, attachments).
+- **Forms:** share a form view as a link anyone can fill in (off until an administrator allows it), or send it by
+  email to people who will never open Tabella and turn their replies into records.
+- **API and agents:** a REST API with personal keys (`docs/API.md`), an MCP server with OAuth for AI agents, and an n8n
+  node. All of them act as a person or an agent, never as a superuser.
+
+## Why Tabella
+
+I built Tabella in 2026 for my own needs, around the things I actually had to get done, and I'm sharing it to see
+whether it's useful to anyone else. It rests on four ideas.
+
+1. **Your exit strategy is your Postgres database.** Every table you build is an ordinary PostgreSQL table with your
+   own column names. Point `psql`, a BI tool or your backups at it, or point Tabella at a database you already have.
+   Even the permissions are Postgres's own roles, grants and row-level security. Nothing is locked in.
+2. **A thin, fun layer on top.** Views, formulas, comments, history with undo, live updates, automations and AI fields,
+   kept deliberately small and simple: two containers (Tabella and Postgres), plain JavaScript with no build step, no
+   massive platform or framework to bog you down.
+3. **Made for AI agents.** An MCP server with OAuth lets Claude, ChatGPT and others work as the person who connected
+   them, or with access of their own, under the same rules as everyone else. History shows what each agent changed.
+4. **Made by visually sensitive people.** Seven colour palettes or your own, Google Fonts for text and headings, text
+   size, compact to roomy spacing, corner shape, and colour rules for records and cells. Each person picks their own.
+
+It's new and has one maintainer. If you're coming from Airtable, Baserow or NocoDB, Tabella imports whole bases from
+all three.
+
+## What it doesn't do yet
+
+- No hosted version: you run it yourself (one command with Docker, below).
+- No dashboards, charts or custom interfaces; no plugins.
+- Filters nest only one level of groups; a formula that uses linked records can't feed another formula.
+- Structure changes (deleting a field or a table) can't be undone except from a backup.
+- Single sign-on (OIDC, SAML) isn't built.
+
+The full list is at the end of `docs/FEATURES.md`, and what comes next is in `docs/ROADMAP.md`.
+
+## Install
+
+On any machine with Docker:
+
+```sh
+git clone https://github.com/pwelty/tabella.git && cd tabella
+./install.sh
+```
+
+It writes `deploy/tabella.env` with random passwords, starts PostgreSQL and Tabella, and prints a one-time link to
+create the first administrator, with the option of adding the demo workspace. It builds Tabella from the folder.
+
+To run the ready-made image and keep it up to date by itself, add two lines to `deploy/tabella.env` before running
+`./install.sh`:
+
+```sh
+TABELLA_IMAGE=ghcr.io/pwelty/tabella:stable   # or :edge for every tested commit, or a version such as :1.0.0
+COMPOSE_PROFILES=updates                       # the updater: backs up first, rolls back if the new version fails
+```
+
+Without the updater, upgrade with `git pull && ./install.sh`. Public access, backups and settings are in
+`docs/DEPLOY.md`.
+
+## Develop
+
+Needs Node 22+ and PostgreSQL 17.
+
+```sh
+npm ci
+cp deploy/tabella.env.example .env   # then set DATABASE_URL and ADMIN_DATABASE_URL for your database
+npm start                            # http://127.0.0.1:4318
+npm test                             # every suite, on a throwaway database named tabella_test
+```
+
+The server migrates its own schemas at start-up and prints a setup link while there are no accounts. `npm test` drops
+and rebuilds `tabella_test` on the same server (it refuses any other name), drives a real browser and the API against
+it, and checks the main database is unchanged afterwards.
+
+No build step: ESM JavaScript on Node, Hono, HTMX fragments, Tabulator for the grid, node-postgres.
+
+## Configuration
+
+Environment variables (the full list with comments is `deploy/tabella.env.example`):
+
+- `DATABASE_URL`: the server's login role. It holds no data rights of its own; it switches to each person's role.
+- `ADMIN_DATABASE_URL`: an owner role with CREATEROLE, for migrations and admin actions (accounts, groups, building
+  tables). Ordinary requests never use it.
+- `BETTER_AUTH_URL`: the public address. `ALLOWED_HOSTS`: `host:port` values accepted in requests. `TRUST_PROXY=1`
+  only behind a proxy that sets `X-Forwarded-For`.
+- `PORT` (4318), `HOST` (127.0.0.1), `FILES_DIR` (attachments), `TABELLA_SCHEMAS` (limit which schemas show),
+  `TABELLA_ROLE_PREFIX` (names of the roles Tabella creates), `SMTP_URL` and `MAIL_FROM` (email), `DB_POOL_MAX`.
+
+## Documentation
+
+- `docs/ARCHITECTURE.md`: how it is built, request by request.
+- `docs/PERMISSIONS.md`: accounts, roles, groups, limits, agents and keys.
+- `docs/FEATURES.md`: what exists, and what doesn't yet.
+- `docs/API.md`: the REST API.
+- `docs/DEPLOY.md`: running it for real, with security notes and how versions and releases work.
+- `docs/MONITORING.md`: the `/metrics` endpoint, what every number means, and what to do when an alert fires.
+- `docs/SECURITY-REVIEW.md`: the internal security review: what was checked, fixed, and left open.
+- `CHANGELOG.md`: what changed in each version.
+- `docs/ROADMAP.md`: what comes next.
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
+
+## Licence
+
+GNU Affero General Public License, version 3. See `LICENSE`.

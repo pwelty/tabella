@@ -1,0 +1,13 @@
+.env
+.env.*
+.runtime/
+storage/
+backups/
+artifacts/
+node_modules/
+tests/
+docs/
+deploy/
+.git/
+.DS_Store
+__pycache__/
