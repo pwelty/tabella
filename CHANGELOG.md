@@ -6,6 +6,8 @@ act on when upgrading (it will say what). `npm run release` turns the Unreleased
 
 ## Unreleased
 
+## 1.0.0 (2026-12-08)
+
 The first public release. Tabella had 33 earlier versions as a private project; this summarises where they arrived.
 
 ### What's in it
@@ -35,3 +37,4 @@ The first public release. Tabella had 33 earlier versions as a private project; 
 
 ### Upgrading
 - No special action: this is the first public release. Install it as `docs/DEPLOY.md` describes.
+
