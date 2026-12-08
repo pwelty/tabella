@@ -14,9 +14,7 @@ is a real PostgreSQL role, and the database itself decides who can see and chang
   SQL alike.
 - **Agents are people too.** An MCP server with OAuth lets ChatGPT, Claude and other agents work in Tabella as the
   person who connected them, or as an agent with its own access, under the same rules as everyone else.
-- **Collect data by email, no login.** Email a form to anyone and their reply becomes a record; email a record to
-  someone and their reply fills it in or corrects it. Nobody needs an account, and it works for people outside your
-  network.
+- **Data by email, no login.** Anyone can add a record, or correct one, by replying to an email from Tabella.
 
 ## A look around
 
@@ -59,7 +57,7 @@ hidden fields, read-only fields and row rules.
 ## Why Tabella
 
 I built Tabella in 2026 for my own needs, around the things I actually had to get done, and I'm sharing it to see
-whether it's useful to anyone else. It rests on four ideas.
+whether it's useful to anyone else. It rests on five ideas.
 
 1. **Your exit strategy is your Postgres database.** Every table you build is an ordinary PostgreSQL table with your
    own column names. Point `psql`, a BI tool or your backups at it, or point Tabella at a database you already have.
@@ -71,6 +69,10 @@ whether it's useful to anyone else. It rests on four ideas.
    them, or with access of their own, under the same rules as everyone else. History shows what each agent changed.
 4. **Made by visually sensitive people.** Seven colour palettes or your own, Google Fonts for text and headings, text
    size, compact to roomy spacing, corner shape, and colour rules for records and cells. Each person picks their own.
+5. **Anyone can add data by email, no login.** Email a form to someone and they answer by replying; their reply
+   becomes a record. Email a record to someone and they correct it the same way, changing only the lines they edit.
+   Nobody needs an account, an app or your network: family, clients, volunteers and suppliers just use their own
+   email. Answers count only from the address it went to, only as a reply to that email, and only while it's open.
 
 It's new and has one maintainer. If you're coming from Airtable, Baserow or NocoDB, Tabella imports whole bases from
 all three.

@@ -13,7 +13,6 @@ anyone and each reply becomes a record; "Ask by email" mails a record to someone
 - **A web-form link in the same emails:** Send by email and Ask by email also carry a personal, expiring link to a
   web form, for people outside your network who'd rather click than reply. Only the form pages would be reachable from
   the internet, never the rest of Tabella.
-
 - **Agents, the rest:** change an agent's groups later on My account (today you reconnect it), and let administrators
   see every agent with its own access in Users, beside the people.
 - **The same doors for everyone:** the REST API and MCP offer the same actions with the same names (`schema`,
