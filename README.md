@@ -121,13 +121,18 @@ No build step: ESM JavaScript on Node, Hono, HTMX fragments, Tabulator for the g
 
 ## Contributing
 
-Contributions are welcome:
+Every kind of contribution is welcome, and you don't need to write code to help:
 
-- **Issues and ideas:** open an issue for a bug or something you'd like Tabella to do. The templates ask for what helps.
+- **Comments, questions, bug reports and feature requests:** open an issue or join one. Telling us what broke or
+  what you wish Tabella did is as useful as a pull request. The templates ask for what helps.
 - **Pull requests:** small and focused is best, one change at a time, with the tests passing (`npm test`). For anything
   bigger than a fix, open an issue first so we can talk it through.
 - **AI-assisted work is welcome.** Much of Tabella was written with an AI coding assistant. Use one if you like; just
   understand what you submit and say in the pull request that an assistant helped.
+
+Only code needs paperwork: on your first pull request a bot asks you to sign the contributor licence agreement
+(`CLA.md`) with a one-line comment. You keep the copyright in your work; the agreement just keeps Tabella's licensing
+options open. There are no plans for a paid version.
 
 `CONTRIBUTING.md` has the house rules, and everyone here follows `CODE_OF_CONDUCT.md`. Security problems go through
 `SECURITY.md`, not public issues.
@@ -155,7 +160,7 @@ Environment variables (the full list with comments is `deploy/tabella.env.exampl
 - `docs/SECURITY-REVIEW.md`: the internal security review: what was checked, fixed, and left open.
 - `CHANGELOG.md`: what changed in each version.
 - `docs/ROADMAP.md`: what comes next.
-- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
+- `CONTRIBUTING.md`, `CLA.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
 
 ## Licence
 

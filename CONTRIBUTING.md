@@ -1,6 +1,7 @@
 # Contributing to Tabella
 
-Thanks for helping. Tabella is a spreadsheet-style database on plain PostgreSQL: every table is a real table, every
+Thanks for helping. Comments, questions, bug reports and feature requests are as welcome as code, and need nothing
+but an issue. Tabella is a spreadsheet-style database on plain PostgreSQL: every table is a real table, every
 person has a real database role, and PostgreSQL decides what anyone can see or change. Contributions that keep it that
 way are the ones most likely to land.
 
@@ -49,5 +50,10 @@ terms as any other:
 
 ## Licence
 
-Tabella is licensed under the GNU Affero General Public License, version 3 (see `LICENSE`). By contributing, you agree
-that your contribution is licensed under the same terms.
+Tabella is licensed under the GNU Affero General Public License, version 3 or later (see `LICENSE`), and there are no
+plans for a paid version.
+
+Issues, comments and ideas need no agreement. Before your first pull request is merged, you sign the contributor licence agreement in `CLA.md`, once: a bot comments
+on the pull request with the sentence to post. You keep the copyright in your work. The agreement lets the maintainer
+also license contributions under other terms, so Tabella's licensing options stay open, and it includes the usual
+promises that the work is yours to give.
