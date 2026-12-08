@@ -14,6 +14,9 @@ is a real PostgreSQL role, and the database itself decides who can see and chang
   SQL alike.
 - **Agents are people too.** An MCP server with OAuth lets ChatGPT, Claude and other agents work in Tabella as the
   person who connected them, or as an agent with its own access, under the same rules as everyone else.
+- **Collect data by email, no login.** Email a form to anyone and their reply becomes a record; email a record to
+  someone and their reply fills it in or corrects it. Nobody needs an account, and it works for people outside your
+  network.
 
 ## A look around
 
@@ -45,8 +48,11 @@ hidden fields, read-only fields and row rules.
 - **Automations:** when a record is added, changed or deleted, or on a schedule: update records, add records, call a
   webhook, send an email.
 - **Import:** CSV files, and whole bases from Airtable, Baserow and NocoDB (tables, choices, links, attachments).
-- **Forms:** share a form view as a link anyone can fill in (off until an administrator allows it), or send it by
-  email to people who will never open Tabella and turn their replies into records.
+- **Forms:** share a form view as a link anyone can fill in (off until an administrator allows it).
+- **Collect and update data by email:** "Send by email" mails a form's questions to anyone, and each reply becomes a
+  record; "Ask by email" mails a record's fields to someone to complete or correct, and the reply changes only what
+  they edited. No account or sign-in. Answers count only from the address it went to, only as a reply to that email,
+  and only while its code is open (a day by default).
 - **API and agents:** a REST API with personal keys (`docs/API.md`), an MCP server with OAuth for AI agents, and an n8n
   node. All of them act as a person or an agent, never as a superuser.
 
