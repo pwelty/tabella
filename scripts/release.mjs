@@ -24,7 +24,7 @@ if (git('tag', '--list', tag)) stop(`${tag} already exists.`);
 if (git('status', '--porcelain', '--untracked-files=no')) stop('there are uncommitted changes. Commit them first.');
 
 const log = fs.readFileSync('CHANGELOG.md', 'utf8');
-const m = /^## Unreleased\n([\s\S]*?)(?=^## )/m.exec(log);
+const m = /^## Unreleased\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(log); // up to the next version, or the end of the file
 if (!m) stop('CHANGELOG.md has no “## Unreleased” section.');
 let notes = m[1].trim();
 // A first release may already be written up under its own heading.
