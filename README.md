@@ -124,11 +124,13 @@ No build step: ESM JavaScript on Node, Hono, HTMX fragments, Tabulator for the g
 Every kind of contribution is welcome, and you don't need to write code to help:
 
 - **Comments, questions, bug reports and feature requests:** open an issue or join one. Telling us what broke or
-  what you wish Tabella did is as useful as a pull request. The templates ask for what helps.
+  what you wish Tabella did is as useful as a pull request. The templates ask for what helps. It's fine if your
+  agent, bot or model files them for you; we're not precious about it.
 - **Pull requests:** small and focused is best, one change at a time, with the tests passing (`npm test`). For anything
   bigger than a fix, open an issue first so we can talk it through.
 - **AI-assisted work is welcome.** Much of Tabella was written with an AI coding assistant. Use one if you like; just
-  understand what you submit and say in the pull request that an assistant helped.
+  understand what you submit and say in the pull request that an assistant helped. A person stands behind every pull
+  request and signs the agreement below.
 
 Only code needs paperwork: on your first pull request a bot asks you to sign the contributor licence agreement
 (`CLA.md`) with a one-line comment. You keep the copyright in your work; the agreement just keeps Tabella's licensing

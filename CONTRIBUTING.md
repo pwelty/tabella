@@ -1,7 +1,7 @@
 # Contributing to Tabella
 
 Thanks for helping. Comments, questions, bug reports and feature requests are as welcome as code, and need nothing
-but an issue. Tabella is a spreadsheet-style database on plain PostgreSQL: every table is a real table, every
+but an issue. Your agent, bot or model is welcome to file them for you; we're not precious about who does the typing. Tabella is a spreadsheet-style database on plain PostgreSQL: every table is a real table, every
 person has a real database role, and PostgreSQL decides what anyone can see or change. Contributions that keep it that
 way are the ones most likely to land.
 
@@ -35,6 +35,7 @@ way are the ones most likely to land.
 Much of Tabella was written with an AI coding assistant, and contributions made the same way are welcome on the same
 terms as any other:
 
+- A person stands behind every pull request: you, not your agent, sign the CLA and answer for the change.
 - You are the author. Read and understand every line you submit, and be ready to explain and change it in review.
 - Run the tests yourself and say in the pull request what you checked by hand.
 - Say in the pull request that an assistant helped (a line such as "Written with help from Claude" is enough). It
