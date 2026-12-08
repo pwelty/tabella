@@ -1,9 +1,11 @@
 # Contributing to Tabella
 
 Thanks for helping. Comments, questions, bug reports and feature requests are as welcome as code, and need nothing
-but an issue. Your agent, bot or model is welcome to file them for you; we're not precious about who does the typing. Tabella is a spreadsheet-style database on plain PostgreSQL: every table is a real table, every
-person has a real database role, and PostgreSQL decides what anyone can see or change. Contributions that keep it that
-way are the ones most likely to land.
+but an issue. Your agent, bot or model is welcome to file them for you; I'm not precious about who does the typing.
+
+Tabella is a spreadsheet-style database on plain PostgreSQL: every table is a real table, every person has a real
+database role, and PostgreSQL decides what anyone can see or change. Contributions that keep it that way are the ones
+most likely to land.
 
 ## Before you start
 

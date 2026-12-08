@@ -123,9 +123,9 @@ No build step: ESM JavaScript on Node, Hono, HTMX fragments, Tabulator for the g
 
 Every kind of contribution is welcome, and you don't need to write code to help:
 
-- **Comments, questions, bug reports and feature requests:** open an issue or join one. Telling us what broke or
+- **Comments, questions, bug reports and feature requests:** open an issue or join one. Telling me what broke or
   what you wish Tabella did is as useful as a pull request. The templates ask for what helps. It's fine if your
-  agent, bot or model files them for you; we're not precious about it.
+  agent, bot or model files them for you; I'm not precious about who does the typing.
 - **Pull requests:** small and focused is best, one change at a time, with the tests passing (`npm test`). For anything
   bigger than a fix, open an issue first so we can talk it through.
 - **AI-assisted work is welcome.** Much of Tabella was written with an AI coding assistant. Use one if you like; just

@@ -7,7 +7,7 @@ Tabella holds people's data and decides who may see it, so security reports are 
 Please report vulnerabilities privately, through the repository's **Security → Report a vulnerability** form, not in a
 public issue or pull request. Include what you found, how to reproduce it, and what an attacker could do with it.
 
-You'll get an acknowledgement within a few days. Once a fix is ready we'll agree a disclosure date with you and credit
+You'll get an acknowledgement within a few days. Once a fix is ready I'll agree a disclosure date with you and credit
 you in the release notes, unless you'd rather not be named.
 
 ## What's in scope
