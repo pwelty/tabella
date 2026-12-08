@@ -32,3 +32,6 @@ The first public release. Tabella had 33 earlier versions as a private project; 
 ### Security
 - An internal security review, refreshed for this release and checked by a second, independent pass, is published in
   `docs/SECURITY-REVIEW.md`, with what was fixed and what is left open.
+
+### Upgrading
+- No special action: this is the first public release. Install it as `docs/DEPLOY.md` describes.
