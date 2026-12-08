@@ -166,8 +166,9 @@ Environment variables (the full list with comments is `deploy/tabella.env.exampl
 
 ## About the author
 
-I'm Paul Welty. I built Tabella in 2026 for my own needs, around the things I actually had to get done, and I'm
-sharing it to see whether it's useful to anyone else. More about me at [paulwelty.com](https://www.paulwelty.com).
+I'm Paul Welty, a philosopher who designs and builds AI systems for organizations and writes about what it takes to
+do that well. I built Tabella in 2026 for my own needs, around the things I actually had to get done, and I'm sharing
+it to see whether it's useful to anyone else. More about me at [paulwelty.com](https://www.paulwelty.com).
 
 ## Licence
 
