@@ -46,6 +46,12 @@ const cell = async (id, field) => {
   const i = await page.evaluate(id => window.tabellaGrid.getRows('active').findIndex(r => r.getData().id === id), id);
   return page.locator('#grid .tabulator-table .tabulator-row').nth(i).locator(`[tabulator-field="${field}"]`);
 };
+// Opens a cell's editor. On a slow machine the grid may still redraw once after loading and close an editor opened
+// in that moment, so open it again until its input is there.
+const editCell = async (id, field) => {
+  await expect(async () => { const x = await cell(id, field); await x.dblclick(); await expect(x.locator('input')).toBeVisible({ timeout: 2000 }); }).toPass({ timeout: 20000 });
+  return (await cell(id, field)).locator('input');
+};
 const one = async (sql, args) => (await db.query(sql, args)).rows[0];
 let failure;
 try {
@@ -87,18 +93,18 @@ try {
   await expect((await cell(11, 'price'))).toHaveText('0.000100');
   await snap('01-grid'); check('Single/multi-select chips, ordered linked records, local thumbnail, exact numeric text');
 
-  await (await cell(10, 'title')).dblclick(); await (await cell(10, 'title')).locator('input').fill('Heron at dawn'); await (await cell(10, 'title')).locator('input').press('Enter').catch(() => page.keyboard.press('Enter'));
+  await (await editCell(10, 'title')).fill('Heron at dawn'); await (await cell(10, 'title')).locator('input').press('Enter').catch(() => page.keyboard.press('Enter'));
   await expect(page.locator('#save-status')).toHaveText('Saved to PostgreSQL');
   await poll(async () => (await one('SELECT title FROM gallery.paintings WHERE id=10')).title, 'Heron at dawn');
   await page.reload(); await expect((await cell(10, 'title'))).toHaveText('Heron at dawn');
   check('Inline text edit survives reload and PG readback');
 
-  await (await cell(10, 'price')).dblclick(); await (await cell(10, 'price')).locator('input').fill('120.105'); await page.keyboard.press('Enter');
+  await (await editCell(10, 'price')).fill('120.105'); await page.keyboard.press('Enter');
   await poll(async () => (await one('SELECT price::text p FROM gallery.paintings WHERE id=10')).p, '120.105');
   check('Numeric edit keeps exact precision', '120.105');
 
   expectedError = true;
-  await (await cell(10, 'price')).dblclick(); await (await cell(10, 'price')).locator('input').fill('twelve'); await page.keyboard.press('Enter');
+  await (await editCell(10, 'price')).fill('twelve'); await page.keyboard.press('Enter');
   await expect(page.locator('#save-status')).toContainText('Not saved'); await expect(page.locator('#toast')).toContainText('enter a number');
   await expect((await cell(10, 'price'))).toHaveText('120.105');
   expect((await one('SELECT price::text p FROM gallery.paintings WHERE id=10')).p).toBe('120.105');
@@ -106,7 +112,7 @@ try {
 
   await db.query(`UPDATE gallery.paintings SET where_am_i='Changed by direct SQL' WHERE id=10`);
   expectedError = true;
-  await (await cell(10, 'where_am_i')).dblclick(); await (await cell(10, 'where_am_i')).locator('input').fill('Hallway'); await page.keyboard.press('Enter');
+  await (await editCell(10, 'where_am_i')).fill('Hallway'); await page.keyboard.press('Enter');
   await expect(page.locator('#save-status')).toContainText('changed elsewhere');
   await expect((await cell(10, 'where_am_i'))).toHaveText('Changed by direct SQL');
   expect((await one('SELECT where_am_i FROM gallery.paintings WHERE id=10')).where_am_i).toBe('Changed by direct SQL');
