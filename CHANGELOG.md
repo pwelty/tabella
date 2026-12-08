@@ -6,6 +6,8 @@ act on when upgrading (it will say what). `npm run release` turns the Unreleased
 
 ## Unreleased
 
+## 1.1.0 (2026-12-08)
+
 ### Changed
 - The repository now ships the app, its image and a plain `compose.yaml`, and leaves the rest of a deployment to you.
   The updater, the Tailscale service, the backup job and the Prometheus rules and Grafana dashboard are no longer
