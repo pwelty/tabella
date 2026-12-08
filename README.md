@@ -164,6 +164,11 @@ Environment variables (the full list with comments is `deploy/tabella.env.exampl
 - `docs/ROADMAP.md`: what comes next.
 - `CONTRIBUTING.md`, `CLA.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
 
+## About the author
+
+I'm Paul Welty. I built Tabella in 2026 for my own needs, around the things I actually had to get done, and I'm
+sharing it to see whether it's useful to anyone else. More about me at [paulwelty.com](https://www.paulwelty.com).
+
 ## Licence
 
 GNU Affero General Public License, version 3. See `LICENSE`.
