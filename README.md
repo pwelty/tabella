@@ -105,8 +105,8 @@ To run the ready-made image instead of building, add one line to `deploy/tabella
 TABELLA_IMAGE=ghcr.io/pwelty/tabella:1.0.0   # or :stable for each release, :edge for every tested commit
 ```
 
-Upgrade with `git pull && ./install.sh`. HTTPS, backups, updates and monitoring are up to you; tips for each are in
-[DEPLOY.md](docs/DEPLOY.md).
+Upgrade with `git pull && ./install.sh`. HTTPS, backups, updates and monitoring are up to you; tips for each, and how I
+run my own (self-updating, on a tailnet, backed up nightly, watched in Grafana), are in [DEPLOY.md](docs/DEPLOY.md).
 
 ## Develop
 

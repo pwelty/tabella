@@ -2,7 +2,8 @@
 
 Tabella reports on itself in the Prometheus format at `/metrics`, which any Prometheus-compatible system can scrape.
 This page says how to read it, what every number means, and what to check when something looks wrong. The headings
-under “Alerts and what to do” are alert names you can use for your own rules.
+under “Alerts and what to do” are alert names you can use for your own rules. My own Prometheus rules, their tests,
+the scrape job and a Grafana dashboard are in `deploy/examples/monitoring/` (DEPLOY.md, “How I run it”).
 
 ## The endpoint
 

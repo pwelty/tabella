@@ -8,14 +8,16 @@ act on when upgrading (it will say what). `npm run release` turns the Unreleased
 
 ### Changed
 - The repository now ships the app, its image and a plain `compose.yaml`, and leaves the rest of a deployment to you.
-  The built-in updater, the Tailscale service, the backup job and the Prometheus rules and Grafana dashboard are gone
-  from it; `docs/DEPLOY.md` has short, stack-neutral tips for HTTPS, backups, updates and monitoring instead.
+  The updater, the Tailscale service, the backup job and the Prometheus rules and Grafana dashboard are no longer
+  part of `compose.yaml`: they are examples in `deploy/examples/`, off until you copy them, and `docs/DEPLOY.md`
+  (“How I run it”) shows how I use them. It also has stack-neutral tips for HTTPS, backups, updates and monitoring.
   `/health`, `/metrics` and `deploy/export.sh` stay.
 
 ### Upgrading
-- If you used the `updates` or `tailnet` profiles or `deploy/backup-nightly.sh`, copy what you need from v1.0.0 into
-  your own `compose.override.yaml` (and `deploy/local/`) before pulling: `git show v1.0.0:compose.yaml` and
-  `git show v1.0.0:deploy/update.sh` have them. Remove `COMPOSE_PROFILES` from `deploy/tabella.env` if you don't.
+- If you used the `updates` or `tailnet` profiles: copy `deploy/examples/compose.override.yaml` to the project
+  folder and `update.sh` and `tailscale/` into `deploy/local/` (keeping your own `serve.json`), remove
+  `COMPOSE_PROFILES` from `deploy/tabella.env`, and run `docker compose --env-file deploy/tabella.env up -d`. Your
+  Tailscale state and the updater's memory are kept.
 
 ## 1.0.0 (2026-12-08)
 

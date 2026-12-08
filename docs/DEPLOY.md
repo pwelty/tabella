@@ -106,6 +106,34 @@ behind a bearer token in `deploy/secrets/metrics-token`; [MONITORING.md](MONITOR
 and what to check when one looks wrong. Logs go to the containers' output (`docker compose logs app`), rotated at
 five files of 10 MB.
 
+## How I run it
+
+None of this is needed, and you can set all of it up your own way. But I care about four things on my own server, so
+here is how I do them. The files are in [`deploy/examples/`](../deploy/examples), off until you copy them.
+
+1. **It updates itself.** My server follows `:edge`. An `updater` container checks every hour; when there's a new
+   image it backs up the database, swaps the app, and waits for `/health` to report the new version. If it doesn't,
+   it puts the old image back, restores that backup, and skips the bad image until a newer one appears.
+   Files: `update.sh` and the `backup` and `updater` services in `compose.override.yaml`.
+2. **It's on my tailnet, not the internet.** A Tailscale container joins my tailnet as its own machine and serves
+   Tabella at `https://tabella.<my-tailnet>.ts.net` with a real certificate. No port is open anywhere. It also gives
+   the app a proxy into the tailnet (`OUTBOUND_PROXY=http://tailscale:1055`), which is how my Tabella reads a mailbox
+   on another tailnet machine. Files: the `tailscale` service and `tailscale/serve.json` (Funnel off; set
+   `AllowFunnel` to `true` to make it public). Set `BETTER_AUTH_URL` and `ALLOWED_HOSTS` to the tailnet address and
+   `TRUST_PROXY=1`. Without `TS_AUTHKEY`, `docker compose logs tailscale` shows a link to approve the machine.
+3. **It's backed up off the machine every night.** Another machine runs `backup-offsite.sh` at 4:45, which pulls
+   `deploy/export.sh`'s tar over SSH, and then hands the folder to restic. Now and then I restore one into a scratch
+   database to check it.
+4. **I can see how it's doing in Grafana.** Prometheus scrapes `/metrics` with the token from
+   `deploy/secrets/metrics-token`, and a blackbox probe checks `/health`. Files in `monitoring/`: the scrape job,
+   eleven alert rules (with tests: `promtool test rules tabella.rules.test.yml`) and the “Tabella / Overview”
+   dashboard. [MONITORING.md](MONITORING.md) explains each alert.
+
+To use them: copy `deploy/examples/compose.override.yaml` to the project folder, copy the files it names into
+`deploy/local/` (git-ignored, and included by `deploy/export.sh`), delete the services you don't want, add their
+settings to `deploy/tabella.env`, and run `docker compose --env-file deploy/tabella.env up -d`. `git pull` never
+touches either place.
+
 ## Security notes
 
 - Every request is one PostgreSQL transaction as the signed-in person's role, so the database decides what anyone can read or change, including agents (MCP) and automations, which have roles of their own.

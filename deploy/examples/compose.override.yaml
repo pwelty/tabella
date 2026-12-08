@@ -1,0 +1,62 @@
+# An example compose.override.yaml: the extras I run next to Tabella. Copy it to the project folder as
+# compose.override.yaml (compose reads it with compose.yaml), copy the files it names into deploy/local/, keep the
+# services you want and delete the rest. docs/DEPLOY.md, "How I run it", walks through each.
+#   backup     a pg_dump container the updater uses before each update
+#   updater    deploy/local/update.sh: follows TABELLA_IMAGE, backs up first, rolls back if the new version fails
+#   tailscale  joins your tailnet as its own machine and serves Tabella over HTTPS (deploy/local/tailscale/serve.json);
+#              also an HTTP proxy into the tailnet for the app (OUTBOUND_PROXY=http://tailscale:1055)
+# Settings they read, in deploy/tabella.env: TABELLA_IMAGE, TABELLA_UPDATE_EVERY, TABELLA_UPDATE_WAIT,
+# BACKUP_KEEP_DAYS, TS_HOSTNAME, TS_AUTHKEY, TS_EXTRA_ARGS.
+services:
+  backup:
+    image: postgres:17
+    profiles: [tools]
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGHOST: db
+      PGUSER: ${PG_OWNER:-tabella_owner}
+      PGPASSWORD: ${PG_OWNER_PASSWORD}
+      PGDATABASE: ${PG_DATABASE:-tabella}
+    volumes:
+      - ./backups:/backups
+    # By hand: docker compose --env-file deploy/tabella.env --profile tools run --rm backup
+    entrypoint:
+      - sh
+      - -c
+      - umask 077 && f=/backups/$$PGDATABASE-$$(date -u +%Y%m%dT%H%M%SZ) && pg_dumpall --roles-only -f $$f-roles.sql && pg_dump -Fc -f $$f.dump && pg_restore -l $$f.dump > /dev/null && ls -l $$f*
+
+  updater:
+    image: docker:29-cli
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+    depends_on: [app]
+    entrypoint: ["sh", "/project/deploy/local/update.sh"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/project
+      - updater:/state
+
+  tailscale:
+    image: tailscale/tailscale:stable
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+    depends_on: [app]
+    hostname: ${TS_HOSTNAME:-tabella}
+    environment:
+      TS_HOSTNAME: ${TS_HOSTNAME:-tabella}
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
+      TS_AUTH_ONCE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+      TS_OUTBOUND_HTTP_PROXY_LISTEN: :1055
+    volumes:
+      - tsstate:/var/lib/tailscale
+      - ./deploy/local/tailscale:/config:ro
+
+volumes:
+  tsstate:
+  updater:
