@@ -72,12 +72,12 @@ all three.
 ## What it doesn't do yet
 
 - No hosted version: you run it yourself (one command with Docker, below).
-- No dashboards, charts or custom interfaces; no plugins.
+- No dashboards, charts or custom interfaces (point any BI tool at the database instead); no plugins.
 - Filters nest only one level of groups; a formula that uses linked records can't feed another formula.
 - Structure changes (deleting a field or a table) can't be undone except from a backup.
 - Single sign-on (OIDC, SAML) isn't built.
 
-The full list is at the end of `docs/FEATURES.md`, and what comes next is in `docs/ROADMAP.md`.
+The full list is at the end of [FEATURES.md](docs/FEATURES.md). **What comes next is in the [roadmap](docs/ROADMAP.md).**
 
 ## Install
 
@@ -153,16 +153,16 @@ Environment variables (the full list with comments is `deploy/tabella.env.exampl
 
 ## Documentation
 
-- `docs/ARCHITECTURE.md`: how it is built, request by request.
-- `docs/PERMISSIONS.md`: accounts, roles, groups, limits, agents and keys.
-- `docs/FEATURES.md`: what exists, and what doesn't yet.
-- `docs/API.md`: the REST API.
-- `docs/DEPLOY.md`: running it for real, with security notes and how versions and releases work.
-- `docs/MONITORING.md`: the `/metrics` endpoint, what every number means, and what to do when an alert fires.
-- `docs/SECURITY-REVIEW.md`: the internal security review: what was checked, fixed, and left open.
-- `CHANGELOG.md`: what changed in each version.
-- `docs/ROADMAP.md`: what comes next.
-- `CONTRIBUTING.md`, `CLA.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`.
+- [docs/ROADMAP.md](docs/ROADMAP.md): what comes next.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built, request by request.
+- [docs/PERMISSIONS.md](docs/PERMISSIONS.md): accounts, roles, groups, limits, agents and keys.
+- [docs/FEATURES.md](docs/FEATURES.md): what exists, and what doesn't yet.
+- [docs/API.md](docs/API.md): the REST API.
+- [docs/DEPLOY.md](docs/DEPLOY.md): running it for real, with security notes and how versions and releases work.
+- [docs/MONITORING.md](docs/MONITORING.md): the `/metrics` endpoint, what every number means, and what to do when an alert fires.
+- [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md): the internal security review: what was checked, fixed, and left open.
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version.
+- [CONTRIBUTING.md](CONTRIBUTING.md), [CLA.md](CLA.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md).
 
 ## About the author
 
