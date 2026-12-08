@@ -2,8 +2,7 @@
 # tests pass on exactly that commit:
 #   - every push to main:  ghcr.io/<owner>/tabella:edge (and :sha-<commit>)
 #   - every vX.Y.Z tag:    :X.Y.Z, :X.Y, :stable and :latest
-# A server follows one of them with the updater (deploy/update.sh). Actions are pinned to the exact commits of their
-# releases.
+# Actions are pinned to the exact commits of their releases.
 name: Image
 on:
   workflow_run:
@@ -69,7 +68,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.tags.outputs.tags }}
-          # The updater checks that the new app reports this version on /health before it keeps it.
+          # /health reports the same version, so an update tool can check the new app is the one it pulled.
           labels: |
             org.opencontainers.image.title=tabella
             org.opencontainers.image.version=${{ steps.tags.outputs.version }}

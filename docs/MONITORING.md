@@ -1,14 +1,8 @@
 # Monitoring
 
-Tabella reports on itself in the Prometheus format at `/metrics`. This page says how to scrape it, what every number
-means, and what to do when an alert fires. The files to load into a monitoring stack are in `deploy/monitoring/`:
-
-| File | What it is |
-| --- | --- |
-| `scrape-job.yml` | The Prometheus scrape job, and the `/health` target for a blackbox probe |
-| `tabella.rules.yml` | Alert rules (11) |
-| `tabella.rules.test.yml` | Their tests: `promtool test rules tabella.rules.test.yml` |
-| `tabella-overview.dashboard.json` | The Grafana dashboard “Tabella / Overview” (datasource uid `prometheus`, for file provisioning) |
+Tabella reports on itself in the Prometheus format at `/metrics`, which any Prometheus-compatible system can scrape.
+This page says how to read it, what every number means, and what to check when something looks wrong. The headings
+under “Alerts and what to do” are alert names you can use for your own rules.
 
 ## The endpoint
 
@@ -56,7 +50,7 @@ answered before reaching a route (refused host, not signed in), or `unmatched` f
 
 ## Alerts and what to do
 
-Each alert's `runbook` annotation points at its heading here. Dependent alerts fire together: when the database is
+Each heading is a condition worth an alert, named so a rule's `runbook` link can point at it. Dependent alerts fire together: when the database is
 down, expect the scan, queue and live-update alerts as well, and fix the database first.
 
 ### TabellaMetricsScrapeFailing

@@ -146,4 +146,4 @@ record whose id they guess but can't see, and learn it exists; the app checks bo
 3. Row-level security policy generation (`src/access.mjs`), especially people in several groups and policy clean-up.
 4. File serving (`/files/…` in `server.mjs`): the permission check, and its cost on large tables.
 5. Open findings A to C above, and the fixes for findings 13 to 24.
-6. The container and deployment defaults (`compose.yaml`, `install.sh`, Tailscale Funnel exposure).
+6. The container and deployment defaults (`compose.yaml`, `install.sh`).

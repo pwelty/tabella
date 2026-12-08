@@ -13,3 +13,5 @@ tests/fixtures/files/original/*_fixture-heron.png
 LOCAL.md
 DEPLOYED
 deploy/secrets/
+# Your own deployment additions (compose.override.yaml can point here); deploy/export.sh includes them
+deploy/local/

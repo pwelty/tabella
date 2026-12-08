@@ -1,10 +1,7 @@
-# Tabella on one host: PostgreSQL 17, the web server, and optional backup and Tailscale jobs.
-# Nothing is reachable from outside the host unless the "tailnet" profile is started, and then only on your tailnet
-# until Funnel is switched on in deploy/tailscale/serve.json.
+# Tabella on one host: PostgreSQL 17 and the web server. The app listens on 127.0.0.1 only; put your own HTTPS proxy
+# in front of it to reach it from other machines (docs/DEPLOY.md).
 #   docker compose --env-file deploy/tabella.env up -d                    # db + app on 127.0.0.1:4318
-#   docker compose --env-file deploy/tabella.env run --rm backup           # roles + pg_dump into ./backups
-#   docker compose --env-file deploy/tabella.env --profile tailnet up -d   # also https://<TS_HOSTNAME>.<tailnet>.ts.net
-# COMPOSE_PROFILES=updates (or tailnet, or both: updates,tailnet) in deploy/tabella.env switches those on for good.
+# Your own additions (a proxy, a VPN sidecar, an updater) belong in compose.override.yaml, which compose reads too.
 name: tabella
 x-logging: &logging
   # Rotate container logs: at most 5 files of 10 MB per container.
@@ -52,7 +49,7 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-}
       TABELLA_SCHEMAS: ${TABELLA_SCHEMAS:-}
       TABELLA_ROLE_PREFIX: ${TABELLA_ROLE_PREFIX:-tabella_}
-      # Outgoing requests (imports, automations) through a proxy, e.g. http://tailscale:1055 to reach tailnet names.
+      # Outgoing requests (imports, automations, the mailbox) through a proxy when OUTBOUND_PROXY is set.
       NODE_USE_ENV_PROXY: "1"
       # Addresses the server may fetch for people: see docs/DEPLOY.md, Security notes.
       OUTBOUND_BLOCK_PRIVATE: ${OUTBOUND_BLOCK_PRIVATE:-}
@@ -68,63 +65,5 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT:-4318}:4318"
 
-  backup:
-    image: postgres:17
-    profiles: [tools]
-    logging: *logging
-    depends_on:
-      db: { condition: service_healthy }
-    environment:
-      PGHOST: db
-      PGUSER: ${PG_OWNER:-tabella_owner}
-      PGPASSWORD: ${PG_OWNER_PASSWORD}
-      PGDATABASE: ${PG_DATABASE:-tabella}
-    volumes:
-      - ${BACKUP_HOST_DIR:-./backups}:/backups
-    entrypoint:
-      - sh
-      - -c
-      - umask 077 && f=/backups/$$PGDATABASE-$$(date -u +%Y%m%dT%H%M%SZ) && pg_dumpall --roles-only -f $$f-roles.sql && pg_dump -Fc -f $$f.dump && pg_restore -l $$f.dump > /dev/null && ls -l $$f*
-
-  # Keeps the app on the newest image of the channel TABELLA_IMAGE names, with a backup first and a rollback if the new
-  # version doesn't answer: deploy/update.sh says how. On only with COMPOSE_PROFILES=updates in deploy/tabella.env.
-  # It drives Docker through its socket, which is as good as root on this host: leave it off unless you want it.
-  updater:
-    image: docker:29-cli
-    profiles: [updates]
-    restart: unless-stopped
-    logging: *logging
-    depends_on: [app]
-    entrypoint: ["sh", "/project/deploy/update.sh"]
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - .:/project
-      - updater:/state
-
-  # Joins your tailnet as its own machine and serves Tabella over HTTPS with a Tailscale certificate.
-  # Without TS_AUTHKEY it prints a sign-in link in its log (docker compose logs tailscale): open it to approve the machine.
-  tailscale:
-    image: tailscale/tailscale:stable
-    profiles: [tailnet]
-    restart: unless-stopped
-    logging: *logging
-    depends_on: [app]
-    hostname: ${TS_HOSTNAME:-tabella}
-    environment:
-      TS_HOSTNAME: ${TS_HOSTNAME:-tabella}
-      TS_AUTHKEY: ${TS_AUTHKEY:-}
-      TS_EXTRA_ARGS: ${TS_EXTRA_ARGS:-}
-      TS_AUTH_ONCE: "true"
-      TS_STATE_DIR: /var/lib/tailscale
-      TS_SERVE_CONFIG: /config/serve.json
-      TS_USERSPACE: "true"
-      # HTTP proxy into the tailnet for the app (set OUTBOUND_PROXY=http://tailscale:1055 to use it).
-      TS_OUTBOUND_HTTP_PROXY_LISTEN: :1055
-    volumes:
-      - tsstate:/var/lib/tailscale
-      - ./deploy/tailscale:/config:ro
-
 volumes:
   pgdata:
-  tsstate:
-  updater:

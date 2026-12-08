@@ -25,10 +25,10 @@ FILES=$(grep '^FILES_HOST_DIR=' "$ENV" | cut -d= -f2); FILES=${FILES:-./storage/
 mkdir -p "$FILES" && { [ "$(id -u)" != 0 ] || chown 1000:1000 "$FILES"; }
 # The token the monitoring system presents to read /metrics: made once, kept in a file only the app's user can read.
 mkdir -p deploy/secrets && chmod 700 deploy/secrets
-if [ ! -s deploy/secrets/metrics-token ]; then (umask 077; od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > deploy/secrets/metrics-token); echo "Created deploy/secrets/metrics-token (give it to your Prometheus as the bearer token for /metrics)."; fi
+if [ ! -s deploy/secrets/metrics-token ]; then (umask 077; od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > deploy/secrets/metrics-token); echo "Created deploy/secrets/metrics-token (the bearer token for /metrics, for your monitoring)."; fi
 if [ "$(id -u)" = 0 ]; then chown 1000:1000 deploy/secrets/metrics-token && chmod 400 deploy/secrets/metrics-token; else chmod 444 deploy/secrets/metrics-token; fi
 # TABELLA_IMAGE in the settings means a ready-made image: pull it. Otherwise build from this folder. Either way this
-# starts db and app, plus the services COMPOSE_PROFILES switches on (the updater, Tailscale).
+# starts db and app (and anything your compose.override.yaml adds).
 IMAGE=$(grep -s '^TABELLA_IMAGE=' "$ENV" | cut -d= -f2-)
 if [ -n "$IMAGE" ]; then
   docker compose --env-file "$ENV" pull app || { echo "Couldn't pull $IMAGE (TABELLA_IMAGE in $ENV). Check the name and tag, or remove the line to build from this folder."; exit 1; }

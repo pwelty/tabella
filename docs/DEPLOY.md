@@ -1,6 +1,6 @@
 # Deploying Tabella
 
-Tabella is one Node process, one PostgreSQL 17 database and a folder of attachments. `compose.yaml` runs all of it on any host with Docker. Nothing in it is reachable from another machine until the `tailnet` profile (Tailscale) is started, and nothing is public until Funnel is switched on.
+Tabella is one Node process, one PostgreSQL 17 database and a folder of attachments. `compose.yaml` runs all of it on any host with Docker, listening on `127.0.0.1` only. The project publishes the source, the image and tagged releases; how you reach it, back it up, update it and watch it is your choice, and this page gives tips that fit any stack.
 
 ## Host
 
@@ -11,7 +11,7 @@ PostgreSQL, so static hosts and serverless platforms (Cloudflare Pages or Worker
 ## Files
 
 - `Dockerfile`: the web server image. Production dependencies only, runs as the `node` user, health check on `/health`.
-- `compose.yaml`: `db` (postgres:17, data in the `pgdata` volume, no published port), `app` (published on `127.0.0.1` only), `backup` (profile `tools`), `tailscale` (profile `tailnet`, serving rules in `deploy/tailscale/serve.json`), `updater` (profile `updates`, `deploy/update.sh`).
+- `compose.yaml`: `db` (postgres:17, data in the `pgdata` volume, no published port), `app` (published on `127.0.0.1` only). Put your own additions (a proxy, a VPN sidecar, an update tool) in `compose.override.yaml`, which compose reads alongside it, and any files they need in `deploy/local/` (git-ignored).
 - `deploy/tabella.env.example`: every setting. Copy to `deploy/tabella.env` (git-ignored) and fill in.
 
 ## Run
@@ -29,30 +29,22 @@ By hand, the same thing is `docker compose --env-file deploy/tabella.env up -d -
 ## Ready-made images and updates
 
 Instead of building, a server can run the published image: set `TABELLA_IMAGE` in `deploy/tabella.env` and run
-`./install.sh`. The image's tag is the channel it follows:
+`./install.sh`. Pick the tag by how you want to update:
 
-- `ghcr.io/pwelty/tabella:stable` (also `:latest`): each release.
-- `ghcr.io/pwelty/tabella:edge`: every commit on `main` that passes the tests.
-- `ghcr.io/pwelty/tabella:1.2.0` (or `:1.2`): exactly that version (or that line).
+- `ghcr.io/pwelty/tabella:1.2.0` (or `:1.2`): exactly that version (or that line). Nothing changes until you change it.
+- `ghcr.io/pwelty/tabella:stable` (also `:latest`): moves to each release.
+- `ghcr.io/pwelty/tabella:edge`: moves to every commit on `main` that passes the tests.
 
-Images are built only from commits whose tests passed, for amd64 and arm64.
+Images are built only from commits whose tests passed, for amd64 and arm64. Each carries its version in the
+`org.opencontainers.image.version` label, and `/health` reports the same version once it runs.
 
-**Updating by itself.** Add `COMPOSE_PROFILES=updates` to `deploy/tabella.env` and run `./install.sh`. That starts
-the `updater` service (`deploy/update.sh`), which every `TABELLA_UPDATE_EVERY` minutes (60):
+**To update:** take a backup (below), then `docker compose --env-file deploy/tabella.env pull app && ./install.sh`
+(with a version tag, change it first). From source: `git pull && ./install.sh`. The schema migration runs at start-up;
+data stays in the `pgdata` volume and the files folder. Check that `/health` reports the new version.
 
-1. pulls `TABELLA_IMAGE`; if that brings a new image,
-2. backs up the database into `BACKUP_HOST_DIR` (`before-update-<time>.dump` and its roles file),
-3. replaces the app and waits up to `TABELLA_UPDATE_WAIT` seconds (300) for `/health` to report the new version;
-4. if it doesn't come up, puts the previous image back, restores that backup (the new version may already have
-   changed the schema) and skips that image until a newer one is published.
-
-Its log says what it did: `docker compose --env-file deploy/tabella.env logs updater`. It drives Docker through the
-Docker socket, which amounts to root on the host, so it is off unless you switch it on. Backups it took are deleted
-after `BACKUP_KEEP_DAYS`.
-
-**Updating by hand.** With an image: `docker compose --env-file deploy/tabella.env pull app && ./install.sh`. From
-source: `git pull && ./install.sh`. The schema migration is idempotent and runs at start-up; data stays in the
-`pgdata` volume and the files folder. Take a backup first (below).
+Automating that is up to you: a scheduled job, Watchtower, your platform's own deploys. Whatever you use, back up
+before each update and keep the previous image, because migrations only move forward and going back means restoring
+the backup taken before the update.
 
 ## Versions and releases
 
@@ -78,23 +70,41 @@ The data and the roles travel separately: `pg_dump` carries tables, grants and o
 4. Set `APP_DB_PASSWORD` to the server login role's password from the old setup.
 5. Start `app`, sign in as a few people, and compare row counts before retiring the old copy.
 
-## Public access
+## Reaching it from other machines
 
-The `tailnet` profile adds a Tailscale container that joins your tailnet as its own machine (`TS_HOSTNAME`, default `tabella`) and serves Tabella at `https://<TS_HOSTNAME>.<tailnet>.ts.net` with a real certificate. Set:
+The app listens on `127.0.0.1:4318`. Put any HTTPS reverse proxy in front of it (Caddy, nginx, Traefik, a Tailscale or
+Cloudflare tunnel), then set in `deploy/tabella.env`:
 
-- `BETTER_AUTH_URL=https://tabella.<tailnet>.ts.net`
-- `ALLOWED_HOSTS=tabella.<tailnet>.ts.net,127.0.0.1:4318`
-- `TRUST_PROXY=1`
+- `BETTER_AUTH_URL=https://tabella.example.org` (the address people use)
+- `ALLOWED_HOSTS=tabella.example.org,127.0.0.1:4318`
+- `TRUST_PROXY=1`, so sign-in limits see the client's address from `X-Forwarded-For`
 
-and start with `--profile tailnet`. With no `TS_AUTHKEY`, `docker compose logs tailscale` shows a sign-in link; opening it adds the machine to your tailnet. No port is opened anywhere, and only devices on your tailnet can reach it.
-
-To make it reachable from the whole internet (needed for ChatGPT's MCP connection), set `AllowFunnel` to `true` in `deploy/tailscale/serve.json`, allow Funnel for the machine in the tailnet's access policy, and restart the `tailscale` container. Any other HTTPS proxy in front of `app:4318` works too, with the same three settings.
+ChatGPT's MCP connection needs the address to be reachable from the internet; Claude's works on a private network
+from the desktop app. If imports or the mailbox must reach a private network the host itself can't, set
+`OUTBOUND_PROXY` to an HTTP proxy that can.
 
 ## Backups
 
-`docker compose --env-file deploy/tabella.env run --rm backup` writes `<db>-<time>-roles.sql` and `<db>-<time>.dump` (mode 600) into `BACKUP_HOST_DIR` and checks the dump's table of contents. `deploy/backup-nightly.sh` runs that and deletes backups older than `BACKUP_KEEP_DAYS` (14); schedule it nightly, e.g. `30 2 * * * /path/to/tabella/deploy/backup-nightly.sh`. Copy the backups folder off the machine together with the attachments folder. A backup counts only after a restore into a scratch database has been checked.
+What to keep: the database (with its roles), the attachments folder (`FILES_HOST_DIR`) and `deploy/tabella.env`.
 
-For an off-site copy in one piece, `deploy/export.sh` writes a tar to standard output with the dump, the roles, the settings and secrets, the attachments and a checksum list, so another machine can pull it over SSH: `ssh root@host 'sh /srv/apps/tabella/deploy/export.sh' > tabella-export.tar`. It only reads; the app keeps running.
+- **One piece, off-site:** `deploy/export.sh` writes a tar to standard output with the dump, the roles, the settings
+  and secrets, `compose.override.yaml` and `deploy/local/` if you have them, the attachments and a checksum list. It
+  only reads; the app keeps running. From another machine: `ssh you@host 'sh /path/to/tabella/deploy/export.sh' > tabella-export.tar`.
+- **Just the database:** `docker compose --env-file deploy/tabella.env exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > tabella.dump`
+  and `... exec -T db sh -c 'pg_dumpall --roles-only -U "$POSTGRES_USER"' > roles.sql`. A dump doesn't include roles,
+  and Tabella's accounts and groups are roles, so keep both.
+
+Schedule it with whatever you already use (cron, a systemd timer, your backup tool), keep copies off the machine, and
+count a backup only once a restore into a scratch database has been checked. Keep `BETTER_AUTH_SECRET` (or the stored
+secret, which is in the dump) with it, or saved import tokens must be entered again after a restore.
+
+## Monitoring
+
+`GET /health` is public and answers 200 with the version when the server can query its database: point any uptime
+check at it. `GET /metrics` gives requests, database pools, automations and live updates in the Prometheus format,
+behind a bearer token in `deploy/secrets/metrics-token`; [MONITORING.md](MONITORING.md) says what each number means
+and what to check when one looks wrong. Logs go to the containers' output (`docker compose logs app`), rotated at
+five files of 10 MB.
 
 ## Security notes
 

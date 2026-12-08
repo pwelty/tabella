@@ -99,16 +99,14 @@ git clone https://github.com/pwelty/tabella.git && cd tabella
 It writes `deploy/tabella.env` with random passwords, starts PostgreSQL and Tabella, and prints a one-time link to
 create the first administrator, with the option of adding the demo workspace. It builds Tabella from the folder.
 
-To run the ready-made image and keep it up to date by itself, add two lines to `deploy/tabella.env` before running
-`./install.sh`:
+To run the ready-made image instead of building, add one line to `deploy/tabella.env` before running `./install.sh`:
 
 ```sh
-TABELLA_IMAGE=ghcr.io/pwelty/tabella:stable   # or :edge for every tested commit, or a version such as :1.0.0
-COMPOSE_PROFILES=updates                       # the updater: backs up first, rolls back if the new version fails
+TABELLA_IMAGE=ghcr.io/pwelty/tabella:1.0.0   # or :stable for each release, :edge for every tested commit
 ```
 
-Without the updater, upgrade with `git pull && ./install.sh`. Public access, backups and settings are in
-`docs/DEPLOY.md`.
+Upgrade with `git pull && ./install.sh`. HTTPS, backups, updates and monitoring are up to you; tips for each are in
+[DEPLOY.md](docs/DEPLOY.md).
 
 ## Develop
 

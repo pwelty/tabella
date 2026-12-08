@@ -129,7 +129,7 @@ app.use('*', httpMetrics()); // first: counts and times every request, whatever 
 app.use('*', async (c, next) => {
   const h = c.req.header('host');
   // /health says only that the server answers and which version, so it answers any name: the container's own health
-  // check and the updater reach it as 127.0.0.1:4318 or app:4318, whatever APP_PORT and ALLOWED_HOSTS say.
+  // check and outside probes reach it as 127.0.0.1:4318 or app:4318, whatever APP_PORT and ALLOWED_HOSTS say.
   if (!allowedHosts.includes(h) && c.req.path !== '/health') return c.text('Host not allowed', 403);
   // Same-origin check guards cookie-authenticated writes. Endpoints that never use cookies (OAuth client
   // registration, token exchange, and the bearer-token MCP endpoint) are called by servers and send no Origin.

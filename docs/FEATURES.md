@@ -166,8 +166,8 @@ Kept to the core on purpose: anything heavier belongs in a workflow tool such as
   can't be sent this way. Naming the receiving mail server in Settings ("Trust sender checks only from") makes
   the check strict: a reply counts only when that server's own Authentication-Results says SPF or DKIM passed and
   DMARC didn't fail, so headers written by a sender can't pass. Messages over 2 MB are left unread. A mail server
-  named on the tailnet (…ts.net) is reached through Tabella's tailnet connection, with its certificate name set
-  when it differs.
+  on a Tailscale network (…ts.net) is reached through `OUTBOUND_PROXY`, with its certificate name set when it
+  differs.
 - **Synced tables**: a live, read-only copy of a table from another workspace ("Sync a table here"), with chosen
   fields. Always current, because it is a PostgreSQL view over the original; people can be given the copy
   without the original. A table can't be deleted, or lose a field its copies show, until those copies are removed.
@@ -213,7 +213,8 @@ so the rest of the row still scrolls sideways; gallery cards swipe anywhere.
 
 ## Running it
 
-One-command Docker install and upgrade, backups, Tailscale for private access (Funnel for public), security notes: `DEPLOY.md`.
+One-command Docker install, the published image, tips for HTTPS, backups, updates and monitoring, and security
+notes: `DEPLOY.md`.
 
 ## Not yet
 

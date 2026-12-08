@@ -6,6 +6,17 @@ act on when upgrading (it will say what). `npm run release` turns the Unreleased
 
 ## Unreleased
 
+### Changed
+- The repository now ships the app, its image and a plain `compose.yaml`, and leaves the rest of a deployment to you.
+  The built-in updater, the Tailscale service, the backup job and the Prometheus rules and Grafana dashboard are gone
+  from it; `docs/DEPLOY.md` has short, stack-neutral tips for HTTPS, backups, updates and monitoring instead.
+  `/health`, `/metrics` and `deploy/export.sh` stay.
+
+### Upgrading
+- If you used the `updates` or `tailnet` profiles or `deploy/backup-nightly.sh`, copy what you need from v1.0.0 into
+  your own `compose.override.yaml` (and `deploy/local/`) before pulling: `git show v1.0.0:compose.yaml` and
+  `git show v1.0.0:deploy/update.sh` have them. Remove `COMPOSE_PROFILES` from `deploy/tabella.env` if you don't.
+
 ## 1.0.0 (2026-12-08)
 
 The first public release. Tabella had 33 earlier versions as a private project; this summarises where they arrived.

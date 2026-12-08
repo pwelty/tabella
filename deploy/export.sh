@@ -4,7 +4,7 @@
 #   ssh root@your-host 'sh /srv/apps/tabella/deploy/export.sh' > tabella-export.tar
 # Inside: database.dump (pg_dump, custom format, with --create: tables, grants, ownership), roles.sql (the PostgreSQL
 # roles, which a dump leaves out: accounts, groups, agents), files.tar (compose files, deploy/tabella.env and the other
-# settings and secrets, and the attachments), VERSION (what /health reported) and SHA256SUMS for all of them.
+# settings and secrets, deploy/local/ if you keep your own additions there, and the attachments), VERSION (what /health reported) and SHA256SUMS for all of them.
 # It only reads: the app keeps running, and PostgreSQL gives the dump a consistent snapshot.
 # To restore: see docs/DEPLOY.md, "Move an existing Tabella database".
 set -eu
@@ -21,7 +21,7 @@ PORT=$(setting APP_PORT)
 curl -fsS "http://127.0.0.1:${PORT:-4318}/health" > "$T/VERSION" 2>/dev/null || echo '{"ok":false}' > "$T/VERSION"
 FILES=$(setting FILES_HOST_DIR); FILES=${FILES:-./storage/attachments}
 set -- compose.yaml deploy/tabella.env
-for f in compose.override.yaml deploy/secrets deploy/tailscale deploy/initdb; do [ -e "$f" ] && set -- "$@" "$f"; done
+for f in compose.override.yaml deploy/secrets deploy/local deploy/initdb; do [ -e "$f" ] && set -- "$@" "$f"; done
 case "$FILES" in
   /*) tar -cf "$T/files.tar" "$@" -C / "${FILES#/}" ;;
   *) tar -cf "$T/files.tar" "$@" "${FILES#./}" ;;
