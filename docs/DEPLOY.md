@@ -79,8 +79,9 @@ Cloudflare tunnel), then set in `deploy/tabella.env`:
 - `ALLOWED_HOSTS=tabella.example.org,127.0.0.1:4318`
 - `TRUST_PROXY=1`, so sign-in limits see the client's address from `X-Forwarded-For`
 
-ChatGPT's MCP connection needs the address to be reachable from the internet; Claude's works on a private network
-from the desktop app. If imports or the mailbox must reach a private network the host itself can't, set
+Agents running on a machine on the same private network (Claude Code, Hermes Agent) can connect without a public
+address; connectors added in hosted apps such as ChatGPT may call from the provider's servers and need one
+([AGENTS.md](CONNECT-AGENTS.md)). If imports or the mailbox must reach a private network the host itself can't, set
 `OUTBOUND_PROXY` to an HTTP proxy that can.
 
 ## Backups

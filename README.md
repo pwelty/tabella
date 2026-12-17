@@ -163,6 +163,7 @@ Environment variables (the full list with comments is `deploy/tabella.env.exampl
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it is built, request by request.
 - [docs/PERMISSIONS.md](docs/PERMISSIONS.md): accounts, roles, groups, limits, agents and keys.
 - [docs/FEATURES.md](docs/FEATURES.md): what exists, and what doesn't yet.
+- [docs/CONNECT-AGENTS.md](docs/AGENTS.md): connecting an AI agent (Claude Code, Hermes, ChatGPT…) or a script.
 - [docs/API.md](docs/API.md): the REST API.
 - [docs/DEPLOY.md](docs/DEPLOY.md): running it for real, with security notes and how versions and releases work.
 - [docs/MONITORING.md](docs/MONITORING.md): the `/metrics` endpoint, what every number means, and what to do when an alert fires.

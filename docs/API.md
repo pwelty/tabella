@@ -1,6 +1,6 @@
 # Tabella REST API (v1)
 
-For scripts and other apps. Every request carries a personal API key and acts as the person who made it: it sees and changes exactly what they can in the app, because PostgreSQL checks every request against their own database role. Field limits, row rules and read-only access apply in the same way.
+For scripts and other apps (AI agents connect over MCP instead: [AGENTS.md](CONNECT-AGENTS.md)). Every request carries a personal API key and acts as the person who made it: it sees and changes exactly what they can in the app, because PostgreSQL checks every request against their own database role. Field limits, row rules and read-only access apply in the same way.
 
 ## Keys
 
