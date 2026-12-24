@@ -125,6 +125,20 @@ it, and checks the main database is unchanged afterwards.
 
 No build step: ESM JavaScript on Node, Hono, HTMX fragments, Tabulator for the grid, node-postgres.
 
+**A development machine from scratch.** I work on an Ubuntu VM; any Linux or Mac works the same way.
+
+1. PostgreSQL 17 (on Ubuntu from the PostgreSQL apt repository, `postgresql-17`). If another version already uses
+   port 5432, give Tabella a cluster of its own: `sudo pg_createcluster 17 tabella --port 5433` and
+   `sudo systemctl enable --now postgresql@17-tabella`.
+2. A login role and a database for development: `sudo -u postgres psql -p 5433 -c "create role tabella_dev login
+   superuser password '…'"` and `sudo -u postgres createdb -p 5433 -O tabella_dev tabella`. The tests create and drop
+   roles and the `tabella_test` database, so this role needs those rights; keep it for development only.
+3. `.env` (mode 600) with `DATABASE_URL` and `ADMIN_DATABASE_URL` both set to
+   `postgres://tabella_dev:…@127.0.0.1:5433/tabella`.
+4. `npm ci`, then `npx playwright install chromium` for the browser the tests drive.
+5. `npm test`. It takes about a quarter of an hour. A few checks have time limits (the 12,000-row grid has 30 s and needs
+   about 21 s on four shared cores), so on a busy machine rerun a timed-out suite on its own before suspecting the code.
+
 ## Contributing
 
 Every kind of contribution is welcome, and you don't need to write code to help:

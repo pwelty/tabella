@@ -6,6 +6,12 @@ act on when upgrading (it will say what). `npm run release` turns the Unreleased
 
 ## Unreleased
 
+### Documentation
+- `docs/CONNECT-AGENTS.md`: how to connect an AI agent (Claude Code, Hermes Agent, the Claude and ChatGPT apps, any
+  MCP client) or a script, when to use MCP with OAuth and when an API key, the three access choices on the approval
+  page, and why an agent must be able to reach your Tabella's address.
+- README, “Develop”: setting up a development machine from scratch, including PostgreSQL 17 on a port of its own.
+
 ## 1.1.0 (2026-12-08)
 
 ### Changed
